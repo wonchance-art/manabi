@@ -903,6 +903,14 @@
   PRINT-SHEET-001(이 PR, 오너 「설계」 → 「권장대로 비워 두기 · 목업」 → 「권장대로 진행 · 마무리」, [목업](https://claude.ai/artifact/6ef2gcdjrK3dg4hU95RRbW)): 학습 창 「인쇄」 + /viewer/[id]/print —
   본문만 / 해석용(문단마다 원문 + 번호 뜻풀이 ≤8 · 번역은 교재 번역표 · 기기 사본만, 없으면 빈 줄 · AI 호출 0 계약) · 실제 단어장 · 아는 단어 상태 · HSK/JLPT 급수 · 출처 줄 · A4/JIS B5 ·
   Chrome 쪽 머리 · 꼬리. 선례 조사: 브라우저 인쇄 채택 · Paged.js 보류 · Vivliostyle/Typst rubby(AGPL) · react-pdf/pdfmake/jsPDF(ruby 없음) · 서버 Chromium(Vercel 한도) 배제.
+- **주간 트렌드 11/30 KST (WEEKLY-TREND-1130, 1차 출처 · 읽기 전용 조사)** 긴급 0건. npm audit 6건 그대로(알려진 것). 새 Next 15.5.x · Node 24.x · React 릴리스 없음 ·
+  Next 12월 보안 릴리스 사전 공지 아직 없음(공지 ≈ 릴리스 7일 전). 정정: Vercel Runtime Cache 이전은 Hobby **12/10**(코드 0 · 12/10 전 사용량 확인 — 월 1M read / 200K write).
+  부분 채택: DOMPurify GHSA-hrxw-jjj6-2g2j(Low, 3.5.0에서만 수정 — SAFE_FOR_TEMPLATES · 재파싱 · 템플릿 엔진 셋 다 필요, 우리 경로 성립 안 함 → 3.5.0 보류 해제 때 함께 해소) ·
+  ESLint v9 EOL(8/6, dev 전용 · v10은 eslint-config-next 호환 확인 뒤). 배제: vite GHSA-qppr(8.4 beta만) · ts-fsrs 6(FSRS-7 기본 · enum · fuzz 변경 = SRS 일정 영향, 별도 설계 없이는 안 올림) ·
+  Supabase CLI v3.4(2.122.0 유지) · Claude Code 2.1.332 OAuth 접두사(리포 사용 0) · Codex 0.172.
+  관측: 11/25 03:30 health.alert fingerprint_changed:activity · admission — #1812 트랜잭션 안 전후 측정은 같았고 11/24 21시 사후 확인도 그대로라 그 사이(병합 · 마이그레이션 없음) 변화,
+  원인 조사 데이터 발주(FP-DRIFT-1125, 읽기 전용 · 쓰기 없음). CSP 2단계 강제 보류(사용 0주간 — 근거 없음) · 로그인 경로 로컬 순회 WEB 발주.
+  원칙 문서: AGENTS.md 실측 교훈 11/30 2건(조회 모양 바꾸면 e2e 대역 먼저 · 이상 신호를 병합 탓으로 돌리기 전 시각 대조).
 - **서재 오류 3건 (LIB-FIX-001, 2026-11-24 KST · 오너 「서재 파일 관리 모자라지 않나」 점검 → 오류 수정은 목업 없이, Data 반입)**
   ① 급수순이 글자순(N1이 N5 앞) → `library_private.material_level_rank`(= LEVELS · levelRank, 없는 급수 끝 · 다른 정렬 불변 · 마이그레이션 20261124010000 · PGlite 10)
   ② 계정 내보내기에 서재 폴더 · 폴더 항목 · 항목 상태(휴지통 · 즐겨찾기 · 바꾼 이름) · 책갈피 ③ 「자료 상세 보기」 목록 · PDF · 읽기 진도 1000행 조용한 잘림 → 정본 완전 조회.
@@ -920,7 +928,7 @@
   순회 프롬프트에만 있던 결정) · AGENTS.md 실측 교훈 11/23 2건(상한 있는 선택 목록은 기준으로 먼저 · 성능 고침은 PC · 폰 전후 같은 조건) · /pr-cycle 결과 수치는 PR 본문 · push는 PR 때만.
   순회 프롬프트에 이번 주 교훈(중복 패치 반입 전 main 대조 · 구독 번호 대조 · 기준 없는 목업 반려 · 손님 화면 확인 표기) — 순회는 꺼 둔 채.
 - **주간 트렌드 11/16 KST (WEEKLY-TREND-1116, 1차 출처 · 읽기 전용 조사)** 해당 1건: Node 11/11 보안 릴리스(CVE 16, 주로 HTTP/2 · TLS 서버) — 24.22.2 → 24.22.3 패치,
-  CI `node-version: 24`는 실행 시 최신을 받고 운영은 Vercel 자동 패치(실제 판 확인은 WEB 11/21 집계에). 일정: Vercel Data Cache → Runtime Cache 11/29(코드 변경 0 · 사용량은 오너 대시보드) ·
+  CI `node-version: 24`는 실행 시 최신을 받고 운영은 Vercel 자동 패치(실제 판 확인은 WEB 11/21 집계에). 일정: Vercel Data Cache → Runtime Cache Hobby **12/10**(1차 출처 정정 11/30 — 처음 적은 11/29는 틀림 · 코드 변경 0 · 사용량은 오너 대시보드) ·
   **Next 15 보안 패치 2027-01-31까지 연장**(nextjs.org/support-policy — #1673 Next 16 이전의 실질 기한). 비해당: Next 11/03 GHSA 7건(15.5.29가 패치판) · vite GHSA-p4f5(8.3.8) ·
   React · Vitest · supabase-js 새 권고 0. 남김: next 내장 postcss 8.4.31 권고(빌드 시점 · 자체 CSS만 — Next 16 때) · eslint 사슬 brace-expansion 1.1.22(11/11 발행, 2주 숙성 뒤 11/25 이후 audit fix) ·
   Supabase CLI v3(v2는 유지보수 단계 — 2.122.0 고정 유지, 올릴 때 `--remote --yes`) · DOMPurify 3.4.18(전이 · 직접 사용 0, lock 갱신 때). 원칙 문서: `/migration` 명령을 지금 정본으로(옛 프로젝트 이름 · 표 목록 걷고
