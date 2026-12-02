@@ -903,6 +903,13 @@
   PRINT-SHEET-001(이 PR, 오너 「설계」 → 「권장대로 비워 두기 · 목업」 → 「권장대로 진행 · 마무리」, [목업](https://claude.ai/artifact/6ef2gcdjrK3dg4hU95RRbW)): 학습 창 「인쇄」 + /viewer/[id]/print —
   본문만 / 해석용(문단마다 원문 + 번호 뜻풀이 ≤8 · 번역은 교재 번역표 · 기기 사본만, 없으면 빈 줄 · AI 호출 0 계약) · 실제 단어장 · 아는 단어 상태 · HSK/JLPT 급수 · 출처 줄 · A4/JIS B5 ·
   Chrome 쪽 머리 · 꼬리. 선례 조사: 브라우저 인쇄 채택 · Paged.js 보류 · Vivliostyle/Typst rubby(AGPL) · react-pdf/pdfmake/jsPDF(ruby 없음) · 서버 Chromium(Vercel 한도) 배제.
+- **학습 계약 재기준 · 지문 감시 보강 (FP-DRIFT-1125, 2026-12-02 KST · 오류 수정 — 오너 11/6 「오류를 잡는 작업은 일단 바로 진행해」, Data 반입)**
+  원인: 11/25 00:15 KST Supabase 플랫폼 정비(supabase_admin, 로그 · xmin으로 확정)가 authenticator session_preload_libraries에 supautils를 더하고
+  extensions.pgrst_ddl_watch · pgrst_drop_watch 본문(auth · realtime · storage 스키마 DDL 알림 제외)을 바꿔 activity · admission 지문이 바뀜 — 두 변경을 되돌려 계산하면 옛 지문이 정확히 재현.
+  권한 · 정책 확대 0. 영향: 학습 쓰기 게이트 fail-closed(admission · FSRS 적용 · 스트릭 즉시 거부 — 마지막 학습 쓰기 11/03이라 실제 피해 0), 점검은 11/25 한 번만 울림.
+  A 20261202010000: 사전 검사(게시값 · live · authenticator 배열 전체 · 함수 여섯 md5 · ACL · 소유자 · 게이트 함수 10개 · 「설명된 차이」 재계산) 하나라도 다르면 멈춤 →
+  activity_settings.profile_contract_hash · admission_settings.contract_hash 각 1행만 갱신 + 캐시 재계산 · 백업 backup_private.learning_contract_pins_20261125 · 복원 SQL · PGlite 18.
+  B 20261202020000: 일일 점검 version 2 — 게시값 ≠ 지문이면 매일 contract_pin_drift · 지문 구성요소별 md5와 전날 대비 바뀐 칸 · PGlite 8. 검증 기록 docs/verification/fp-drift-1125.md.
 - **주간 트렌드 11/30 KST (WEEKLY-TREND-1130, 1차 출처 · 읽기 전용 조사)** 긴급 0건. npm audit 6건 그대로(알려진 것). 새 Next 15.5.x · Node 24.x · React 릴리스 없음 ·
   Next 12월 보안 릴리스 사전 공지 아직 없음(공지 ≈ 릴리스 7일 전). 정정: Vercel Runtime Cache 이전은 Hobby **12/10**(코드 0 · 12/10 전 사용량 확인 — 월 1M read / 200K write).
   부분 채택: DOMPurify GHSA-hrxw-jjj6-2g2j(Low, 3.5.0에서만 수정 — SAFE_FOR_TEMPLATES · 재파싱 · 템플릿 엔진 셋 다 필요, 우리 경로 성립 안 함 → 3.5.0 보류 해제 때 함께 해소) ·
