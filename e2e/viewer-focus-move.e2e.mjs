@@ -780,6 +780,9 @@ for(const width of [390,1280])test(`${width}px: labelled one-row toolbar, no Eng
 for(const locale of ['zh-CN','zh-TW'])test(`390px ${locale}: toolbar labels and chrome follow the screen language`,{timeout:180000},async()=>{
  const f=await open(390,844,undefined,{uiLocale:locale});
  try{
+  // 화면 언어는 저장값(localStorage)을 읽은 뒤 바뀐다 — 서버 그림(한국어)에서 바뀌기 전에 재면 경합으로 한국어가 잡힌다
+  // (#1816 CI 실측: zh-CN만 「듣기 · Aa · 학습」, 같은 실행의 zh-TW는 통과). 첫 단추가 그 언어가 될 때까지 기다린 뒤 전부를 단언한다.
+  await f.page.waitForFunction(first=>{const b=[...document.querySelectorAll('.viewer-topbar__tools button')].filter(x=>x.getClientRects().length);return b.length>0&&b[0].innerText.trim()===first;},LABELS[locale][0],{timeout:15000}).catch(()=>{});
   const c=await chromeFacts(f);
   assert.deepEqual(c.labels,LABELS[locale]);
   c.labels.forEach((label,i)=>assert.ok(c.names[i].includes(label),`${locale}: accessible name "${c.names[i]}" contains visible "${label}"`));
