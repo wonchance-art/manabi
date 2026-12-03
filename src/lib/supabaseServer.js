@@ -19,6 +19,8 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
   return createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+    // PostgREST 자동 재시도 끔 — 서버 렌더가 Supabase 장애 때 요청마다 7초 넘게 붙잡히지 않게(2.100까지의 동작, SEC-DEPS-1203 · supabaseClient.js).
+    db: { retry: false },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -44,7 +46,7 @@ export async function createSupabaseServerClient() {
  * 세션이 없으니 RLS는 anon 기준이다(공개 행만).
  */
 export function createSupabasePublicClient() {
-  return createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  return createClient(SUPABASE_URL, SUPABASE_KEY, { db: { retry: false }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 }
 
 /**
@@ -144,7 +146,7 @@ export async function requireUserClaims({ now = Date.now() } = {}) {
   const session = await cookieAccessToken().catch(() => null);
   if (!session || session.exp * 1000 - now < PREFETCH_TOKEN_MARGIN_SEC * 1000) return denied;
   const supabase = await createSupabaseServerClient();
-  // 만료 · 형식 오류는 getClaims가 오류를 돌려주지 않고 던진다(supabase-js validateExp) — 던짐도 같은 「로그인 필요」.
+  // 만료 · 형식 오류는 판에 따라 getClaims가 던지거나(2.100 validateExp) { error }로 돌려준다(2.119) — 둘 다 같은 「로그인 필요」.
   const { data, error } = await supabase.auth.getClaims(session.token).catch((thrown) => ({ data: null, error: thrown }));
   const id = data?.claims?.sub;
   if (error || !id) return denied;
