@@ -339,9 +339,6 @@ const VIEWER_FALLBACK_TITLE = '자료 뷰어 · manabi';
 const WARM_SOURCE_PARAMS = ['sourceToken', 'sourceText', 'sourceContext', 'sourceEntry', 'sourceQuote'];
 // seed = 서버가 첫 HTML에 실은 본문(VIEWER-SEED-001, viewer/[id]/page.jsx) — 하이드레이션 때 한 번 등록부에 넣는다(adoptViewerSeed).
 export default function ViewerPage({ seed } = {}) {
-  const languageSettings = useViewerLanguage();
-  const { uiLocale, explanationLocale } = languageSettings;
-  const vt = useCallback((text, values) => translateViewerText(uiLocale, text, values), [uiLocale]);
   // 주소 조각은 인코딩된 채 온다(Next 15) — 팀 사본 local:<id>를 알아보려면 풀어서 쓴다(viewerRouteId).
   const id = viewerRouteId(useParams().id);
   const noteRouter = useRouter();
@@ -380,6 +377,11 @@ export default function ViewerPage({ seed } = {}) {
   // 서버 그림을 붙인 뒤의 마운트(뒤로 가기로 다시 그린 첫 문서의 조각 · 화면 이동)는 지금 그대로다(documentSsrCommitted).
   const ssrRow = typeof window === 'undefined' || !documentSsrCommitted ? viewerSsrRow(seed, id, originalParams) : null;
   const ssrFirst = useRef(ssrRow);
+  // 화면 언어 — 서버가 본문을 그린 문서만 하이드레이션 기본값(ko)으로 그리고, 그 밖은 첫 렌더에서 저장값을 읽는다(LOCALE-FIRST-PAINT-001 —
+  // 읽기 설정 useViewerSettings와 같은 기준). 예전엔 늘 효과에서 읽어 로그인 뷰어의 첫 본문이 한국어 툴바로 한 번 칠해졌다.
+  const languageSettings = useViewerLanguage({ serverDefaults: !!ssrRow });
+  const { uiLocale, explanationLocale } = languageSettings;
+  const vt = useCallback((text, values) => translateViewerText(uiLocale, text, values), [uiLocale]);
   useLayoutEffect(() => { if (ssrFirst.current) documentSsrCommitted = true; }, []);
   // 첫 쪽 먼저 그리기(VIEWER-WARM-001 — lib/readerSections warmLineEnd). 브라우저가 본문을 그리는 자료(로그인 · 서버 그림이 없는 문서)의 첫 본문
   // 그림만 앞 줄 몇 개 — 서버가 본문을 그린 문서(손님 공개 자료)는 하이드레이션이 서버 그림과 맞아야 해서 그대로 전부다(검색에 실리는 본문도 그대로).

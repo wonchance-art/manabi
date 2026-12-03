@@ -30,6 +30,10 @@ async function open(width,height=844,prefs={focusMode:true,autoSpeakOnClick:fals
   // 새 컨텍스트에 한 번만 심는다 — 이후에는 UI가 실제로 저장한 값을 읽는다.
   if(!localStorage.getItem('viewer_preferences_v2'))localStorage.setItem('viewer_preferences_v2',JSON.stringify({version:2,...(common?{common}:{}),languages:{[language]:prefs}}));
   if(uiLocale&&!localStorage.getItem('viewer_language:v1'))localStorage.setItem('viewer_language:v1',JSON.stringify({version:1,uiLocale,explanationLocale:'ko'}));
+  // 첫 그림 기록(LOCALE-FIRST-PAINT-001) — 그리기 직전(rAF)마다 보이는 첫 툴바 단추의 글자를 남긴다. 화면 언어를 저장한 기기에서
+  // 한국어 라벨이 한 프레임이라도 보였는지 잰다(예전엔 효과에서 읽어 로그인 뷰어의 첫 본문이 한국어 툴바로 3~6프레임 칠해졌다).
+  if(uiLocale){window.__toolbarFrames=[];const tick=()=>{const b=[...document.querySelectorAll('.viewer-topbar__tools button')].find(x=>x.getClientRects().length);
+   if(b&&b.checkVisibility({visibilityProperty:true,opacityProperty:true}))window.__toolbarFrames.push(b.textContent.trim());if(window.__toolbarFrames.length<600)requestAnimationFrame(tick);};requestAnimationFrame(tick);}
  },{language,prefs,common,uiLocale:uiLocale||null});
  await f.context.route('**/api/dict?**',r=>r.fulfill({contentType:'application/json',body:'null'}));
  f.requests=[];
@@ -739,6 +743,7 @@ for(const [language,material,meta,first] of [['Chinese',zh,undefined,book0],['Ja
 // 뷰어 v2 AD-R2 PR ① 읽기 크롬(VIEWER-V2-ROUNDS-001 §5, 설계서 docs/manabi-viewer-v2-ad-r2.md §2.1·§9 제안값 Q1~Q5).
 // 툴바 = 보이는 라벨(듣기 · Aa · 학습), ⋯ 자료 관리는 「학습」 창 안, 영문 크롬 0, 본문 테두리 카드 0.
 const LABELS={ko:['듣기','Aa','학습'],'zh-CN':['朗读','Aa','学习'],'zh-TW':['朗讀','Aa','學習']};
+const LABELS_KO_TEXT=['듣기','학습'];
 const chromeFacts=f=>f.page.evaluate(()=>{
  const r=el=>el.getBoundingClientRect();
  const tools=[...document.querySelectorAll('.viewer-topbar__tools button')].filter(b=>b.getClientRects().length);
@@ -783,6 +788,10 @@ for(const locale of ['zh-CN','zh-TW'])test(`390px ${locale}: toolbar labels and 
   // 화면 언어는 저장값(localStorage)을 읽은 뒤 바뀐다 — 서버 그림(한국어)에서 바뀌기 전에 재면 경합으로 한국어가 잡힌다
   // (#1816 CI 실측: zh-CN만 「듣기 · Aa · 학습」, 같은 실행의 zh-TW는 통과). 첫 단추가 그 언어가 될 때까지 기다린 뒤 전부를 단언한다.
   await f.page.waitForFunction(first=>{const b=[...document.querySelectorAll('.viewer-topbar__tools button')].filter(x=>x.getClientRects().length);return b.length>0&&b[0].innerText.trim()===first;},LABELS[locale][0],{timeout:15000}).catch(()=>{});
+  // 첫 그림부터 그 언어 — 보인 프레임 중 한국어 라벨(듣기 · 학습)이 하나도 없다(LOCALE-FIRST-PAINT-001).
+  const frames=await f.page.evaluate(()=>window.__toolbarFrames);
+  assert.ok(frames.length>0,'toolbar frames were recorded');
+  assert.deepEqual(frames.filter(t=>LABELS_KO_TEXT.some(k=>t.includes(k))),[],`${locale}: no painted frame shows the Korean toolbar before the stored screen language`);
   const c=await chromeFacts(f);
   assert.deepEqual(c.labels,LABELS[locale]);
   c.labels.forEach((label,i)=>assert.ok(c.names[i].includes(label),`${locale}: accessible name "${c.names[i]}" contains visible "${label}"`));

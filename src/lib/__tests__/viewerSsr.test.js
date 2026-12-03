@@ -229,6 +229,9 @@ describe('⑤ 배선', () => {
     expect(viewer).toContain('initialData: ssrRow ?? undefined,');
     expect(viewer).toContain('initialDataUpdatedAt: ssrRow ? seed.servedAt : undefined,');
     expect(viewer).toContain('const settings = useViewerSettings(materialLang, { serverDefaults: !!ssrRow });');
+    // 화면 언어도 같은 기준(LOCALE-FIRST-PAINT-001) — 서버 본문이 없으면 첫 렌더부터 저장값(첫 본문이 한국어 툴바로 칠해지던 것)
+    expect(viewer).toContain('const languageSettings = useViewerLanguage({ serverDefaults: !!ssrRow });');
+    expect(viewer.indexOf('const ssrRow =')).toBeLessThan(viewer.indexOf('useViewerLanguage({ serverDefaults'));
     expect(viewer).toContain('if (ssrFirst.current && viewerSsrHeld() && settings.hydrated && languageSettings.ready && !ssrRefetching) releaseViewerSsrHold();');
     expect(viewer).toContain('if (viewerSsrStale(seed)) { setSsrRefetching(true); refetch().finally(() => setSsrRefetching(false)); return undefined; }');
     expect(viewer).toContain('<ListenControls assumeSupported={!!ssrFirst.current}');

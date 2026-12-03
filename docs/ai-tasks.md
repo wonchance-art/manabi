@@ -899,6 +899,12 @@
 - **SIGNOUT-LOCAL-001 로그아웃 실패 시 이 기기 세션 지우기 (2026-12-03 KST)** 오케스트레이터 12/3 지시(권장안 · 오류 수정이라 목업 없음 · 화면 변화 0).
   서버 로그아웃(global)이 오류면 signOut({ scope: 'local' })로 다시 불러 이 기기 세션을 지운 뒤 화면을 비운다(authSignOut.js). 오프라인이면 다른 기기 세션은 남는다.
   계약 authSignOutLocal(실제 supabase-js · 메모리 저장소): ① 오프라인 · 5xx여도 세션 지워짐 + SIGNED_OUT ② 정상 경로 global 1회 · local 없음, 근거로 signOut만이면 남음도 고정.
+- **LOCALE-FIRST-PAINT-001 화면 언어 첫 그림 (2026-12-03 KST)** 오케스트레이터 12/3 확인 요청(#1816 CI e2e zh-CN 경합 — 실제 깜빡임인지).
+  실측(로컬 e2e 빌드 · 프레임마다 보이는 툴바 기록, 화면 언어 zh-CN 저장): **로그인 뷰어 12회 중 8회 첫 본문이 한국어 툴바(듣기 · 학습)로 3~6프레임(30~130ms) 칠해진 뒤 바뀜**
+  (CPU×4는 12회 중 1회). 손님 공개 자료(서버 본문)는 첫 그림 전 감춤(data-viewer-hold=locale)이 가려 0. 원인: useViewerLanguage만 저장값을 효과에서 읽었다 —
+  읽기 설정 useViewerSettings는 서버 본문이 없으면 첫 렌더에서 읽는다. 고침: useViewerLanguage({ serverDefaults }) — 뷰어는 !!ssrRow(설정과 같은 기준), 다른 화면은 기본값 그대로.
+  고친 뒤 로그인 24회 · 손님 24회 한국어 프레임 0, 하이드레이션 오류 0. 오류 수정 · 최종 화면 변화 0이라 목업 없음. 계약: viewerLanguage(첫 렌더 저장값 · 같은 값 다시 그림 없음 ·
+  저장소 거부) · viewerSsr(배선) · e2e viewer-focus-move zh-CN/zh-TW 첫 그림 프레임에 한국어 라벨 0.
 - **SEC-DEPS-1125 의존성 보안 묶음 (2026-11-25 KST)** 오케스트레이터 11/21 · 11/23 주간 트렌드(화면 변화 0 · 배포 1회): npm audit 21 → 6(critical 0 · high 11 → 1).
   eslint 사슬 audit fix(@typescript-eslint 8.63 → 8.74 올림 · minimatch 11.0.9 · brace-expansion 5.1.0, 최상위 brace-expansion 1.1.16 → 1.1.22 — lock 항목 재해석, package.json 무변경).
   overrides: lodash-es 4.18.1(GHSA-r5fr · xxjr) · excalidraw nanoid 3.3.20 · mermaid-to-excalidraw nanoid 5.1.16(GHSA-mwcw · 28wg · 2v37 · xwg4, 4→5 메이저 — 동적 조각에만, 호출부 인자 없는 nanoid()) ·
