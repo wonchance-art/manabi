@@ -2,6 +2,7 @@
 
 import { createContext, startTransition, useContext, useEffect, useRef, useState } from 'react';
 import { getSupabase, supabase } from '../lib/supabase';
+import { signOutWithLocalFallback } from './authSignOut';
 import { hasSupabaseSessionCookie } from './authCookie';
 import { whenDocumentParsed } from './documentParsed';
 import { authCallbackUrl } from './authRedirect';
@@ -437,7 +438,8 @@ export function AuthProvider({ children, queryClient, onAccountLeft }) {
   async function signOut() {
     explicitLoginRequestRef.current += 1;
     explicitSignOutRef.current = true;
-    await supabase.auth.signOut();
+    // 서버 로그아웃이 실패해도 이 기기 세션은 지운 뒤 화면을 비운다(SIGNOUT-LOCAL-001 — 예전엔 오류를 보지 않아 세션이 남았다).
+    await signOutWithLocalFallback(supabase.auth);
     adoptUser(null);
     setProfile(null);
   }

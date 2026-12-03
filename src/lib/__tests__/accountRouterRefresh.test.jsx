@@ -122,7 +122,9 @@ describe('배선 — 관문은 하나', () => {
     const files = [];
     const walk = dir => { for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) { const rel = `${dir}/${e.name}`; if (e.isDirectory()) { if (e.name !== '__tests__') walk(rel); } else if (/\.(jsx?|mjs)$/.test(e.name)) files.push(rel); } };
     walk('src');
-    const callers = files.filter(f => f !== 'src/lib/AuthContext.jsx' && /\bsignOut\(\)/.test(read(f))).sort();
+    // authSignOut.js는 AuthContext.signOut이 부르는 정의 쪽 도우미다(SIGNOUT-LOCAL-001) — 화면 진입점이 아니다.
+    const DEFINITIONS = ['src/lib/AuthContext.jsx', 'src/lib/authSignOut.js'];
+    const callers = files.filter(f => !DEFINITIONS.includes(f) && /\bsignOut\(\)/.test(read(f))).sort();
     // 내 정보의 로그아웃 줄은 계정 묶음(AccountSettings)에 산다(PROFILE-REDESIGN-001) — 내 정보 화면 파일은 signOut을 넘기기만 한다.
     expect(callers).toEqual(['src/app/embed/review/EmbedReviewClient.jsx', 'src/components/AccountSettings.jsx']);
     for (const file of callers) expect(read(file), file).not.toMatch(/router\.refresh\(/);
