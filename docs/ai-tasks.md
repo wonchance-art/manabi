@@ -895,7 +895,10 @@
   브라우저 · 서버 공용 클라이언트에 db.retry false(2.100 동작 그대로, 계약 supabaseRetryOff). getClaims 만료가 던짐 → { error }(requireUserClaims는 둘 다 처리, 테스트 기대만 고침).
   e2e: account-boundary + viewer-language-settings 14/14, material-composer 12/13(남은 1건 single editor는 main도 실패 — CI 밖 e2e).
   남김: cross-spawn critical(Windows 배치 파일 — eslint · cross-env 개발 도구, 7.1.0은 11/28 발행이라 12/12 숙성 뒤) · next 내장 postcss(Next 16 때) ·
-  기존 문제: AuthContext.signOut이 supabase 오류를 보지 않고 화면을 비운다(네트워크 실패면 세션은 남음 — 2.100도 같음, 오케스트레이터 판단 대기).
+  기존 문제: AuthContext.signOut이 supabase 오류를 보지 않고 화면을 비운다(네트워크 실패면 세션은 남음 — 2.100도 같음) → SIGNOUT-LOCAL-001.
+- **SIGNOUT-LOCAL-001 로그아웃 실패 시 이 기기 세션 지우기 (2026-12-03 KST)** 오케스트레이터 12/3 지시(권장안 · 오류 수정이라 목업 없음 · 화면 변화 0).
+  서버 로그아웃(global)이 오류면 signOut({ scope: 'local' })로 다시 불러 이 기기 세션을 지운 뒤 화면을 비운다(authSignOut.js). 오프라인이면 다른 기기 세션은 남는다.
+  계약 authSignOutLocal(실제 supabase-js · 메모리 저장소): ① 오프라인 · 5xx여도 세션 지워짐 + SIGNED_OUT ② 정상 경로 global 1회 · local 없음, 근거로 signOut만이면 남음도 고정.
 - **SEC-DEPS-1125 의존성 보안 묶음 (2026-11-25 KST)** 오케스트레이터 11/21 · 11/23 주간 트렌드(화면 변화 0 · 배포 1회): npm audit 21 → 6(critical 0 · high 11 → 1).
   eslint 사슬 audit fix(@typescript-eslint 8.63 → 8.74 올림 · minimatch 11.0.9 · brace-expansion 5.1.0, 최상위 brace-expansion 1.1.16 → 1.1.22 — lock 항목 재해석, package.json 무변경).
   overrides: lodash-es 4.18.1(GHSA-r5fr · xxjr) · excalidraw nanoid 3.3.20 · mermaid-to-excalidraw nanoid 5.1.16(GHSA-mwcw · 28wg · 2v37 · xwg4, 4→5 메이저 — 동적 조각에만, 호출부 인자 없는 nanoid()) ·
