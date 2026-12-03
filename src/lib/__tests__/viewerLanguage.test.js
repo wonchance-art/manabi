@@ -145,9 +145,11 @@ describe('explanation cache and response scope', () => {
 describe('useViewerLanguage browser lifecycle', () => {
   let cleanups;
   let browser;
-  function ViewerLanguageFixture() { hooks.cursor = 0; return useViewerLanguage(); }
+  let hookOptions;
+  function ViewerLanguageFixture() { hooks.cursor = 0; return useViewerLanguage(hookOptions); }
   const render = ViewerLanguageFixture;
-  const mount = () => {
+  const mount = (options) => {
+    hookOptions = options;
     const initial = render();
     hooks.mounted = true;
     cleanups = hooks.effects.map(effect => effect());
@@ -172,6 +174,29 @@ describe('useViewerLanguage browser lifecycle', () => {
     cleanups[0]();
     expect(browser.removeEventListener).toHaveBeenCalledWith('storage', browser.addEventListener.mock.calls[0][1]);
     cleanups = [];
+  });
+
+  // LOCALE-FIRST-PAINT-001(2026-12-03 KST) — 브라우저가 처음 그리는 뷰어(서버 본문 없음)는 첫 렌더부터 저장값이다. effect에서 읽던 때는
+  // 로그인 zh-CN 뷰어의 첫 본문이 한국어 툴바(듣기 · 학습)로 3~6프레임 칠해졌다(e2e 실측).
+  it('serverDefaults:false reads the stored choice on the very first render and does not re-render it in the effect', () => {
+    writeViewerLanguagePreferences(browser.localStorage, { uiLocale: 'zh-CN', explanationLocale: 'zh-TW' });
+    const first = mount({ serverDefaults: false });
+    expect(first).toMatchObject({ uiLocale: 'zh-CN', explanationLocale: 'zh-TW', storageError: false, ready: true });
+    const stateSlot = hooks.slots[0];
+    expect(render()).toMatchObject({ uiLocale: 'zh-CN', explanationLocale: 'zh-TW', ready: true });
+    expect(hooks.slots[0]).toBe(stateSlot); // 같은 값이면 effect가 상태를 바꾸지 않는다(다시 그림 없음)
+    expect(browser.addEventListener).toHaveBeenCalledWith('storage', expect.any(Function));
+  });
+
+  it('serverDefaults:false with denied storage still renders ko and reports the error on the first render', () => {
+    Object.defineProperty(browser, 'localStorage', { get() { throw Error('denied'); } });
+    expect(mount({ serverDefaults: false })).toMatchObject({ uiLocale: 'ko', explanationLocale: 'ko', storageError: true, ready: true });
+  });
+
+  it('serverDefaults stays the default — other screens keep the hydration-safe ko first render', () => {
+    writeViewerLanguagePreferences(browser.localStorage, { uiLocale: 'zh-TW' });
+    expect(mount()).toMatchObject({ uiLocale: 'ko', ready: false });
+    expect(render()).toMatchObject({ uiLocale: 'zh-TW', ready: true });
   });
 
   it('keeps independent setters and merges a concurrent other-tab preference update', () => {

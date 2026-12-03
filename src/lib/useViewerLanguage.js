@@ -8,9 +8,16 @@ function readBrowserPreferences() {
   catch { return { values: readViewerLanguagePreferences(null), storageError: true }; }
 }
 
-export function useViewerLanguage() {
-  // 서버/첫 hydration은 동일한 ko 기본값. effect에서 저장된 사용자 선택을 읽는다.
-  const [state, setState] = useState(() => ({ values: readViewerLanguagePreferences(null), storageError: false, ready: false }));
+const sameValues = (a, b) => a.uiLocale === b.uiLocale && a.explanationLocale === b.explanationLocale;
+
+// serverDefaults(기본) — 서버 그림을 하이드레이션하는 첫 렌더는 서버와 같은 ko 기본값으로 그리고, 저장된 선택은 effect에서 읽는다.
+// false — 브라우저가 처음 그리는 화면(로그인 뷰어 · 서버 본문이 없는 문서)은 첫 렌더에서 저장값을 바로 읽는다. effect에서 읽으면 첫 본문이
+// 한국어 툴바로 한 번 칠해진 뒤 바뀌었다(LOCALE-FIRST-PAINT-001, 2026-12-03 KST 실측: 로그인 zh-CN 뷰어 12회 중 8회 · 3~6프레임).
+// useViewerSettings의 serverDefaults와 같은 길이다(뷰어는 둘 다 !!ssrRow를 넘긴다).
+export function useViewerLanguage({ serverDefaults = true } = {}) {
+  const [state, setState] = useState(() => (serverDefaults
+    ? { values: readViewerLanguagePreferences(null), storageError: false, ready: false }
+    : { ...readBrowserPreferences(), ready: true }));
   const current = useRef(state.values);
   const pending = useRef({});
 
@@ -23,7 +30,8 @@ export function useViewerLanguage() {
       }
       current.current = next.values;
       pending.current = {};
-      setState({ ...next, ready: true });
+      // 첫 렌더에서 이미 같은 값을 읽었으면 다시 그리지 않는다.
+      setState(previous => (previous.ready && !previous.storageError && sameValues(previous.values, next.values) ? previous : { ...next, ready: true }));
     };
     refresh();
     const onStorage = event => {
