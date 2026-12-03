@@ -878,6 +878,24 @@
 
 ## Claude (claude/*)
 ### doing
+- **SEC-CSP-004 2단계 판단용 로그인 경로 로컬 순회 (2026-12-02 KST)** 2단계(출처 허용 목록) 강제는 보류(오케스트레이터 — 11/21–28 사용 0주간, 근거 없음).
+  로컬 프로덕션 빌드 + 대역(로그인 대역 · 운영 무접촉): /home · 뷰어(낱말 · 듣기) · /materials · /materials/add · /study · /vocab · /review/grammar · 대화 로비 · 새 대화 ·
+  새 노트 · PDF 보기 · /writing · /progress · /profile · 월드 15곳 강제 · 보고 위반 0. 설명판(teaching-board e2e) · 학습 노트(study-notes e2e)에 위반 수집기를 덧대니
+  **font-src https://esm.sh 보고(report-only) 약 2,000건** — excalidraw 0.18이 EXCALIDRAW_ASSET_PATH 미지정이면 글꼴(Excalifont · Xiaolai · Nunito · ComicShanns · Lilita)을
+  esm.sh에서 받는다. 2단계를 강제하면 설명판 · 노트 글씨체가 막힌다 → 강제 전에 글꼴 자체 보관(public + EXCALIDRAW_ASSET_PATH) 또는 font-src 허용 중 결정 필요(권장: 자체 보관 — 외부 CDN 의존 · 사용자 IP 노출 제거).
+  순서: 글꼴 결정 → 사용 재개 뒤 report-only 7일 깨끗 → 2단계 강제. nonce는 오너 결정 항목.
+  **→ EXCALIDRAW-FONTS-001 (12/2 오케스트레이터 결정 고침안 A)** 글꼴 자체 보관: 빌드 때 node_modules에서 public/vendor/excalidraw/0.18.1/fonts로 복사(14MB, 저장소 밖 ·
+  원본 없음 · 판 불일치면 빌드 중단) + EXCALIDRAW_ASSET_PATH 같은 출처 + esm.sh 예비 주소를 webpack 로더로 제거(Chrome이 받지 않는 예비 주소도 FontFace 생성 때 CSP 검사 ·
+  보고 — 경로만 세운 빌드 실측) + 1년 immutable. 로컬 재검: 설명판 · 노트 e2e 통과, CSP 보고 0, 글꼴 요청 전량 같은 출처 200 · immutable. 글자 요소 전후 화면 설명판 차이 0픽셀 ·
+  노트 3픽셀(저장 상태 점). 기본 글꼴이 Helvetica(시스템)라 평소 글자는 웹 글꼴을 받지 않는다 — 손글씨체 붙여 넣기 때만.
+- **SEC-DEPS-1203 supabase-js 2.100 → 2.119.2 (2026-12-03 KST)** 오케스트레이터 11/23 · 11/25 지시(2주 숙성 — 2.119.2는 11/19 19:43 KST 발행, 12/3 19:43 KST에 참).
+  새 의존성 0, realtime-js가 Node 기본 WebSocket으로 바뀌어 ws · @types/ws · @types/node · undici-types 빠짐 → npm audit 8 → 7(ws high 해소). 2.120.0(11/30)은 숙성 미달 제외 · ssr 0.9.0 유지.
+  회귀 점검(2.100 · 2.119.2 소스 대조): 로그아웃 global 경로 같음 · Storage 경로 인코딩 + 버킷 이탈 거절(우리 경로 ASCII라 무영향) · signed URL · upload · list · remove 같음.
+  **발견: PostgREST 자동 재시도(GET 네트워크 실패 · 503 · 520에 1 · 2 · 4초 3회) 기본 켜짐** → 끊긴 채 연 뷰어가 7초+ 늦게 기기 사본으로 — account-boundary ⑥ 실패(main 통과).
+  브라우저 · 서버 공용 클라이언트에 db.retry false(2.100 동작 그대로, 계약 supabaseRetryOff). getClaims 만료가 던짐 → { error }(requireUserClaims는 둘 다 처리, 테스트 기대만 고침).
+  e2e: account-boundary + viewer-language-settings 14/14, material-composer 12/13(남은 1건 single editor는 main도 실패 — CI 밖 e2e).
+  남김: cross-spawn critical(Windows 배치 파일 — eslint · cross-env 개발 도구, 7.1.0은 11/28 발행이라 12/12 숙성 뒤) · next 내장 postcss(Next 16 때) ·
+  기존 문제: AuthContext.signOut이 supabase 오류를 보지 않고 화면을 비운다(네트워크 실패면 세션은 남음 — 2.100도 같음, 오케스트레이터 판단 대기).
 - **SEC-DEPS-1125 의존성 보안 묶음 (2026-11-25 KST)** 오케스트레이터 11/21 · 11/23 주간 트렌드(화면 변화 0 · 배포 1회): npm audit 21 → 6(critical 0 · high 11 → 1).
   eslint 사슬 audit fix(@typescript-eslint 8.63 → 8.74 올림 · minimatch 11.0.9 · brace-expansion 5.1.0, 최상위 brace-expansion 1.1.16 → 1.1.22 — lock 항목 재해석, package.json 무변경).
   overrides: lodash-es 4.18.1(GHSA-r5fr · xxjr) · excalidraw nanoid 3.3.20 · mermaid-to-excalidraw nanoid 5.1.16(GHSA-mwcw · 28wg · 2v37 · xwg4, 4→5 메이저 — 동적 조각에만, 호출부 인자 없는 nanoid()) ·

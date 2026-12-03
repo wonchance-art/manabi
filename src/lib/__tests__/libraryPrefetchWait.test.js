@@ -106,13 +106,14 @@ describe('⑴ 신원 — 인증 서버 왕복 없이 서명 검증(getClaims)', 
     const good = es256();
     const other = es256();
     const forged = `${good.token.split('.').slice(0, 2).join('.')}.${other.token.split('.')[2]}`;
-    // 거절은 { error }로 오거나(서명) 던져진다(만료 — validateExp). 어느 쪽도 claims를 주지 않는다.
-    const outcome = (p) => p.then((r) => (r.error ? 'error' : 'ok'), () => 'thrown');
+    // 거절은 { error }로 오거나 던져진다 — 어느 쪽도 claims를 주지 않는다(requireUserClaims는 둘 다 「로그인 필요」로 받는다).
+    // 만료는 supabase-js 2.100에서 던졌고(validateExp) 2.119에서 { error }로 바뀌었다(SEC-DEPS-1203) — 판에 묶지 않고 「거절」만 고정한다.
+    const outcome = (p) => p.then((r) => (r.error ? 'error' : r.data?.claims ? 'ok' : 'empty'), () => 'thrown');
     const a = realClient(good.jwk);
     expect(await outcome(a.client.auth.getClaims(forged))).toBe('error');
     const expired = es256({ exp: Math.floor(Date.now() / 1000) - 60 });
     const b = realClient(expired.jwk);
-    expect(await outcome(b.client.auth.getClaims(expired.token))).toBe('thrown');
+    expect(['error', 'thrown']).toContain(await outcome(b.client.auth.getClaims(expired.token)));
     expect([...a.calls, ...b.calls].filter((p) => p.endsWith('/auth/v1/user'))).toEqual([]);
   });
   it('requireUserClaims: 검증된 sub만 { id }로, 오류 · sub 없음 · 던짐은 requireUser와 같은 { error }', async () => {

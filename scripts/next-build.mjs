@@ -51,5 +51,9 @@ function runNextBuild(args) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // 설명판 · 노트 글꼴을 같은 출처로(EXCALIDRAW-FONTS-001) — 원본이 없거나 판이 어긋나면 빌드를 멈춘다(esm.sh로 조용히 돌아가지 않게).
+  const { copyExcalidrawFonts } = await import('./copy-excalidraw-fonts.mjs');
+  const fonts = copyExcalidrawFonts();
+  console.log(`[next-build] excalidraw ${fonts.version} 글꼴 ${fonts.files}개 → public/vendor/excalidraw`);
   process.exitCode = await runNextBuild(process.argv.slice(2));
 }

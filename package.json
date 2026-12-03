@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "predev": "node scripts/world/build-overworld-fixture.mjs --check && node scripts/world/build-world-node-geo-manifest.mjs --check && node scripts/copy-pdf-worker.mjs",
+    "predev": "node scripts/world/build-overworld-fixture.mjs --check && node scripts/world/build-world-node-geo-manifest.mjs --check && node scripts/copy-pdf-worker.mjs && node scripts/copy-excalidraw-fonts.mjs",
     "dev": "next dev",
     "prebuild": "node scripts/check-content.mjs && node scripts/check-reading.mjs && node scripts/lint-curriculum.mjs && node scripts/world/build-overworld-fixture.mjs --check && node scripts/world/build-world-node-geo-manifest.mjs --check && node scripts/world/check-overworld-assets.mjs && node scripts/build-literature.mjs --check && node scripts/build-art.mjs --check && node scripts/update-sw-version.mjs && node scripts/copy-pdf-worker.mjs",
     "build": "node scripts/next-build.mjs",
@@ -47,7 +47,7 @@
     "@excalidraw/excalidraw": "0.18.1",
     "@plussub/srt-vtt-parser": "^2.0.5",
     "@supabase/ssr": "^0.9.0",
-    "@supabase/supabase-js": "^2.100.0",
+    "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.95.2",
     "galmuri": "^2.40.3",
     "jieba-wasm": "^2.4.0",

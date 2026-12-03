@@ -39,6 +39,11 @@ const nextConfig = {
   // keep the isolated compiler worker enabled when adding this custom config.
   webpack(config, { dev }) {
     if (!dev) config.cache = false;
+    // excalidraw 글꼴의 esm.sh 예비 주소를 뺀다 — 같은 출처(/vendor/excalidraw/<판>/)만(EXCALIDRAW-FONTS-001, scripts/webpack/excalidraw-no-cdn-fallback-loader.cjs).
+    config.module.rules.push({
+      test: /[\\/]node_modules[\\/]@excalidraw[\\/]excalidraw[\\/]dist[\\/](?:prod|dev)[\\/][^\\/]+\.js$/,
+      use: [{ loader: createRequire(import.meta.url).resolve('./scripts/webpack/excalidraw-no-cdn-fallback-loader.cjs') }],
+    });
     return config;
   },
 
@@ -145,6 +150,11 @@ const nextConfig = {
         // 내용이 바뀌면 이름이 바뀐다. 1년 immutable — 없으면 public 기본(max-age=0, must-revalidate)으로 렌더 차단 CSS를
         // 문서를 열 때마다 다시 확인했다(/_next/static의 next/font CSS는 원래 immutable).
         source: '/_fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        // excalidraw 글꼴(EXCALIDRAW-FONTS-001) — 경로에 excalidraw 판 번호가 들어가 판이 바뀌면 주소가 바뀐다(이름에 해시 없는 파일도 있어 판 경로로 묶는다). 1년 immutable.
+        source: '/vendor/excalidraw/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {

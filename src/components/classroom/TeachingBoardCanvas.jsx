@@ -1,5 +1,6 @@
 'use client';
 import {useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState} from 'react';
+import '@/lib/excalidrawAssets'; // excalidraw보다 먼저 — 글꼴을 같은 출처에서(EXCALIDRAW-FONTS-001)
 import {Excalidraw, MainMenu, CaptureUpdateAction, convertToExcalidrawElements, newElementWith, getSceneVersion, getCommonBounds, exportToBlob} from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
 import {createPortal} from 'react-dom';
