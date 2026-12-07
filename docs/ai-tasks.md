@@ -930,6 +930,13 @@
   PRINT-SHEET-001(이 PR, 오너 「설계」 → 「권장대로 비워 두기 · 목업」 → 「권장대로 진행 · 마무리」, [목업](https://claude.ai/artifact/6ef2gcdjrK3dg4hU95RRbW)): 학습 창 「인쇄」 + /viewer/[id]/print —
   본문만 / 해석용(문단마다 원문 + 번호 뜻풀이 ≤8 · 번역은 교재 번역표 · 기기 사본만, 없으면 빈 줄 · AI 호출 0 계약) · 실제 단어장 · 아는 단어 상태 · HSK/JLPT 급수 · 출처 줄 · A4/JIS B5 ·
   Chrome 쪽 머리 · 꼬리. 선례 조사: 브라우저 인쇄 채택 · Paged.js 보류 · Vivliostyle/Typst rubby(AGPL) · react-pdf/pdfmake/jsPDF(ruby 없음) · 서버 Chromium(Vercel 한도) 배제.
+- **주간 트렌드 12/07 KST (WEEKLY-TREND-1207, 1차 출처 · 읽기 전용 조사)** 긴급(대기) 2건 — **Node 12월 보안 릴리스**(22/24/26 HIGH, 12/9~10 KST — CI는 24.x 최신 자동, 운영 판 확인) ·
+  **Next 12월 보안 릴리스**(High 8 · Medium 1 · Low 1, 12/15 미국 — 공지는 「patch on the 16.5.x line」뿐, 15.x 백포트 언급 없음 · 지원 정책은 15를 2027-01-31까지 보안 지원):
+  WEB에 16.5 올림 영향 대비 조사(로컬) 발주, 12/15 backport 태그 확인 — 없으면 16.5 올림을 오너 결정으로.
+  정정: cross-spawn 목표 7.1.0 → **7.1.2**(GHSA-w3gc-668g-rf8f는 `<7.1.1` · GHSA-m6qr-m48x-3xhh, 7.1.1은 Windows 회귀, 8.0.0 ESM 전용 배제) — prod 트리에도 있음(excalidraw → cross-env).
+  minimatch 11.0.10(GHSA-3924, Low, dev). 둘 다 숙성(12/13 · 12/15) 뒤 한 PR. Vercel Runtime Cache 이전 Hobby 12/10 재확인(무료량 넘으면 캐시 정지 — 이전 전후 사용량 관측).
+  배제: DOMPurify 3.5.1 · supabase-js 2.120 · Supabase CLI 3.5 · Vercel CDN bypass rules(16.5 전용) · Supabase Supavisor 점검(다른 리전) · Claude Code 2.1.333–337 · Codex 0.173–0.174.
+  원칙 문서: AGENTS.md 실측 교훈 12/07 2건(컨테이너 바뀌면 npm ci · e2e 경합은 실제 화면도 잰다) · 정기 순회 프롬프트(숙성일 · npm ci · READY 뒤 사후 · 경합 실화면).
 - **학습 계약 재기준 · 지문 감시 보강 (FP-DRIFT-1125, 2026-12-02 KST · 오류 수정 — 오너 11/6 「오류를 잡는 작업은 일단 바로 진행해」, Data 반입)**
   원인: 11/25 00:15 KST Supabase 플랫폼 정비(supabase_admin, 로그 · xmin으로 확정)가 authenticator session_preload_libraries에 supautils를 더하고
   extensions.pgrst_ddl_watch · pgrst_drop_watch 본문(auth · realtime · storage 스키마 DDL 알림 제외)을 바꿔 activity · admission 지문이 바뀜 — 두 변경을 되돌려 계산하면 옛 지문이 정확히 재현.
